@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Caixa - Loja Eletrônica</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        h1, h2, h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        #carrinho {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 15px 0;
+        }
+        
+        .carrinho-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .total {
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 15px;
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        
+        .search-box input {
+            padding-left: 35px;
+        }
+        
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 10px;
+            top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Sistema de Caixa - Loja Eletrônica</h1>
+    
+    <div class="container">
+        <!-- Seção de Produtos -->
+        <div class="card">
+            <h2>Controle de Estoque</h2>
+            
+            <div class="search-box">
+                <input type="text" id="buscaProduto" placeholder="Buscar produto...">
+            </div>
+            
+            <div class="form-group">
+                <label for="filtroCategoria">Filtrar por categoria:</label>
+                <select id="filtroCategoria">
+                    <option value="">Todas</option>
+                    <option value="Eletrônico">Eletrônico</option>
+                    <option value="Informática">Informática</option>
+                    <option value="Acessório">Acessório</option>
+                </select>
+            </div>
+            
+            <button id="btnEstoqueMinimo" class="btn-primary">Mostrar estoque mínimo</button>
+            
+            <table id="tabelaProdutos">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Preço</th>
+                        <th>Estoque</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            
+            <h3>Cadastrar Novo Produto</h3>
+            <div class="form-group">
+                <label for="codigoProduto">Código:</label>
+                <input type="text" id="codigoProduto" required>
+            </div>
+            <div class="form-group">
+                <label for="nomeProduto">Nome:</label>
+                <input type="text" id="nomeProduto" required>
+            </div>
+            <div class="form-group">
+                <label for="precoProduto">Preço (R$):</label>
+                <input type="number" id="precoProduto" step="0.01" min="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="estoqueProduto">Estoque:</label>
+                <input type="number" id="estoqueProduto" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="categoriaProduto">Categoria:</label>
+                <select id="categoriaProduto">
+                    <option value="Eletrônico">Eletrônico</option>
+                    <option value="Informática">Informática</option>
+                    <option value="Acessório">Acessório</option>
+                </select>
+            </div>
+            <button id="btnCadastrarProduto" class="btn-primary">Cadastrar Produto</button>
+        </div>
+        
+        <!-- Seção de Vendas -->
+        <div class="card">
+            <h2>Caixa</h2>
+            
+            <div id="resultadoBusca"></div>
+            
+            <h3>Carrinho de Compras</h3>
+            <div id="carrinho"></div>
+            <div class="total">Total: R$ <span id="totalCarrinho">0.00</span></div>
+            
+            <div class="form-group">
+                <label for="formaPagamento">Forma de Pagamento:</label>
+                <select id="formaPagamento" class="form-control">
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Cartão de Crédito">Cartão de Crédito</option>
+                    <option value="Cartão de Débito">Cartão de Débito</option>
+                    <option value="PIX">PIX</option>
+                </select>
+            </div>
+            
+            <button id="btnFinalizarVenda" class="btn-primary">Finalizar Venda</button>
+            <button id="btnCancelarVenda" class="btn-danger">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let carrinho = [];
+        let produtos = [];
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            carregarProdutos();
+            
+            // Event Listeners
+            document.getElementById('buscaProduto').addEventListener('input', filtrarProdutos);
+            document.getElementById('filtroCategoria').addEventListener('change', filtrarProdutos);
+            document.getElementById('btnEstoqueMinimo').addEventListener('click', mostrarEstoqueMinimo);
+            document.getElementById('btnCadastrarProduto').addEventListener('click', cadastrarProduto);
+            document.getElementById('btnFinalizarVenda').addEventListener('click', finalizarVenda);
+            document.getElementById('btnCancelarVenda').addEventListener('click', cancelarVenda);
+        });
+        
+        // Carregar produtos do servidor
+        async function carregarProdutos() {
+            try {
+                const response = await fetch('http://localhost:3000/produtos');
+                produtos = await response.json();
+                atualizarTabelaProdutos(produtos);
+            } catch (error) {
+                console.error('Erro ao carregar produtos:', error);
+                alert('Erro ao carregar produtos. Verifique o console.');
+            }
+        }
+        
+        // Atualizar tabela de produtos
+        function atualizarTabelaProdutos(listaProdutos) {
+            const tbody = document.querySelector('#tabelaProdutos tbody');
+            tbody.innerHTML = '';
+            
+            listaProdutos.forEach(produto => {
+                const tr = document.createElement('tr');
+                
+                // Determinar status do estoque
+                let statusEstoque = '';
+                if (produto.estoque === 0) {
+                    statusEstoque = '<span class="badge badge-danger">ESGOTADO</span>';
+                } else if (produto.estoque <= 5) {
+                    statusEstoque = '<span class="badge badge-warning">BAIXO</span>';
+                } else {
+                    statusEstoque = '<span class="badge badge-success">OK</span>';
+                }
+                
+                tr.innerHTML = `
+                    <td>${produto.nome}</td>
+                    <td>R$ ${produto.preco.toFixed(2)}</td>
+                    <td>${produto.estoque} ${statusEstoque}</td>
+                    <td>
+                        <button onclick="adicionarAoCarrinho(${produto.id}, '${produto.nome}', ${produto.preco})">Vender</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Filtrar produtos
+        function filtrarProdutos() {
+            const termo = document.getElementById('buscaProduto').value.toLowerCase();
+            const categoria = document.getElementById('filtroCategoria').value;
+            
+            const produtosFiltrados = produtos.filter(produto => {
+                const nomeMatch = produto.nome.toLowerCase().includes(termo);
+                const categoriaMatch = categoria === '' || produto.categoria === categoria;
+                return nomeMatch && categoriaMatch;
+            });
+            
+            atualizarTabelaProdutos(produtosFiltrados);
+        }
+        
+        // Mostrar estoque mínimo
+        function mostrarEstoqueMinimo() {
+            const produtosEstoqueMinimo = produtos.filter(p => p.estoque <= 5);
+            atualizarTabelaProdutos(produtosEstoqueMinimo);
+        }
+        
+        // Cadastrar novo produto
+        async function cadastrarProduto() {
+            const codigo = document.getElementById('codigoProduto').value;
+            const nome = document.getElementById('nomeProduto').value;
+            const preco = parseFloat(document.getElementById('precoProduto').value);
+            const estoque = parseInt(document.getElementById('estoqueProduto').value);
+            const categoria = document.getElementById('categoriaProduto').value;
+            
+            try {
+                const response = await fetch('http://localhost:3000/produtos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ codigo, nome, preco, estoque, categoria })
+                });
+                
+                if (response.ok) {
+                    alert('Produto cadastrado com sucesso!');
+                    // Limpar formulário
+                    document.getElementById('codigoProduto').value = '';
+                    document.getElementById('nomeProduto').value = '';
+                    document.getElementById('precoProduto').value = '';
+                    document.getElementById('estoqueProduto').value = '';
+                    // Recarregar produtos
+                    await carregarProdutos();
+                } else {
+                    const error = await response.json();
+                    alert(`Erro: ${error.error}`);
+                }
+            } catch (error) {
+                console.error('Erro ao cadastrar produto:', error);
+                alert('Erro ao cadastrar produto. Verifique o console.');
+            }
+        }
+        
+        // Funções do Carrinho
+        function adicionarAoCarrinho(id, nome, preco) {
+            const produto = produtos.find(p => p.id === id);
+            
+            if (produto.estoque <= 0) {
+                alert('Produto sem estoque disponível!');
+                return;
+            }
+            
+            const itemExistente = carrinho.find(item => item.id === id);
+            
+            if (itemExistente) {
+                if (itemExistente.quantidade >= produto.estoque) {
+                    alert('Quantidade máxima em estoque atingida!');
+                    return;
+                }
+                itemExistente.quantidade += 1;
+            } else {
+                carrinho.push({
+                    id,
+                    nome,
+                    preco,
+                    quantidade: 1
+                });
+            }
+            
+            atualizarCarrinho();
+        }
+        
+        function atualizarCarrinho() {
+            const divCarrinho = document.getElementById('carrinho');
+            const spanTotal = document.getElementById('totalCarrinho');
+            
+            divCarrinho.innerHTML = '';
+            
+            if (carrinho.length === 0) {
+                divCarrinho.innerHTML = '<p>Carrinho vazio</p>';
+                spanTotal.textContent = '0.00';
+                return;
+            }
+            
+            let total = 0;
+            
+            carrinho.forEach((item, index) => {
+                const subtotal = item.preco * item.quantidade;
+                total += subtotal;
+                
+                const divItem = document.createElement('div');
+                divItem.className = 'carrinho-item';
+                divItem.innerHTML = `
+                    <div>
+                        <strong>${item.nome}</strong><br>
+                        ${item.quantidade} x R$ ${item.preco.toFixed(2)} = R$ ${subtotal.toFixed(2)}
+                    </div>
+                    <div>
+                        <button onclick="removerDoCarrinho(${index})">Remover</button>
+                        <button onclick="diminuirQuantidade(${index})">-</button>
+                        <button onclick="aumentarQuantidade(${index})">+</button>
+                    </div>
+                `;
+                divCarrinho.appendChild(divItem);
+            });
+            
+            spanTotal.textContent = total.toFixed(2);
+        }
+        
+        function removerDoCarrinho(index) {
+            carrinho.splice(index, 1);
+            atualizarCarrinho();
+        }
+        
+        function diminuirQuantidade(index) {
+            if (carrinho[index].quantidade > 1) {
+                carrinho[index].quantidade -= 1;
+                atualizarCarrinho();
+            } else {
+                removerDoCarrinho(index);
+            }
+        }
+        
+        function aumentarQuantidade(index) {
+            const produtoId = carrinho[index].id;
+            const produto = produtos.find(p => p.id === produtoId);
+            
+            if (carrinho[index].quantidade < produto.estoque) {
+                carrinho[index].quantidade += 1;
+                atualizarCarrinho();
+            } else {
+                alert('Quantidade máxima em estoque atingida!');
+            }
+        }
+        
+        // Finalizar venda
+        async function finalizarVenda() {
+            if (carrinho.length === 0) {
+                alert('Adicione produtos ao carrinho antes de finalizar a venda!');
+                return;
+            }
+            
+            const formaPagamento = document.getElementById('formaPagamento').value;
+            
+            try {
+                const response = await fetch('http://localhost:3000/vendas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        itens: carrinho,
+                        forma_pagamento: formaPagamento
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    alert(`Venda #${data.id} finalizada com sucesso! Total: R$ ${data.total.toFixed(2)}`);
+                    carrinho = [];
+                    atualizarCarrinho();
+                    await carregarProdutos();
+                } else {
+                    const error = await response.json();
+                    alert(`Erro: ${error.error}`);
+                }
+            } catch (error) {
+                console.error('Erro ao finalizar venda:', error);
+                alert('Erro ao finalizar venda. Verifique o console.');
+            }
+        }
+        
+        // Cancelar venda
+        function cancelarVenda() {
+            if (confirm('Deseja realmente cancelar esta venda?')) {
+                carrinho = [];
+                atualizarCarrinho();
+            }
+        }
+    </script>
+</body>
+</html>
